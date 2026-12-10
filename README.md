@@ -44,7 +44,12 @@ for the field.
 
 ## Credits
 
-This extension is heavily inspired by Daniel Siepmanns aforementioned blog post and
-was created by [b13 GmbH, Stuttgart](https://b13.com) for use in our projects.
+Rich Text Input Fields was created by David Steeb and is maintained by
+[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=richtextinputfields), Stuttgart, Germany.
 
-[Find more TYPO3 extensions we have developed](https://b13.com/useful-typo3-extensions-from-b13-to-you) that help us deliver value in client projects. As part of the way we work, we focus on testing and best practices to ensure long-term performance, reliability, and results in all our code.
+This extension is heavily inspired by Daniel Siepmann's aforementioned blog post.
+
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=richtextinputfields)
+that help us deliver value in client projects. As part of our work, we focus on
+testing and best practices to ensure long-term performance, reliability, and
+results in all our code.
