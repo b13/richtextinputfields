@@ -45,6 +45,9 @@ Set a `row` value to shrink the height of the rte window to "one line". Add a
 `max` value to show a character count and enforce a maximal amount of characters
 for the field.
 
+The preset inserts pasted content as plain text. Both features work with
+CKEditor 5 through a small plugin that the extension adds to the editor.
+
 ## Credits
 
 Rich Text Input Fields was created by David Steeb and is maintained by
