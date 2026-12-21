@@ -23,6 +23,9 @@ Install using composer:
 composer req b13/richtextinputfields
 ```
 
+Version 2.x supports TYPO3 v13.4 and v14. For TYPO3 v11.5 and v12.4,
+use version 1.x.
+
 ## Usage
 
 Use by adding rich text editors as usual to the fields. This extension brings a
