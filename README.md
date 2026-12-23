@@ -23,6 +23,9 @@ Install using composer:
 composer req b13/richtextinputfields
 ```
 
+Version 2.x supports TYPO3 v13.4 and v14. For TYPO3 v11.5 and v12.4,
+use version 1.x.
+
 ## Usage
 
 Use by adding rich text editors as usual to the fields. This extension brings a
@@ -41,6 +44,9 @@ very stripped down RTE configuration, but you're free to use your own.
 Set a `row` value to shrink the height of the rte window to "one line". Add a
 `max` value to show a character count and enforce a maximal amount of characters
 for the field.
+
+The preset inserts pasted content as plain text. Both features work with
+CKEditor 5 through a small plugin that the extension adds to the editor.
 
 ## Credits
 
