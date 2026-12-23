@@ -2,7 +2,7 @@
 	"name": "b13/richtextinputfields",
 	"type": "typo3-cms-extension",
 	"description": "Rich text editor for input fields.",
-	"homepage": "https://b13.com/typo3-extensions?utm_source=packagist&utm_medium=referral&utm_campaign=richtextinputfields",
+	"homepage": "https://b13.com/typo3-extensions/richtextinputfields?utm_source=packagist&utm_medium=referral&utm_campaign=richtextinputfields",
 	"support": {
 		"docs": "https://b13.com/typo3-extensions/richtextinputfields?utm_source=packagist&utm_medium=referral&utm_campaign=richtextinputfields",
 		"source": "https://github.com/b13/richtextinputfields",
