@@ -14,6 +14,7 @@
 		}
 	},
 	"require" : {
+		"typo3/cms-core": "^13.4 || ^14.0",
 		"typo3/cms-rte-ckeditor": "^13.4 || ^14.0"
 	},
 	"autoload": {
