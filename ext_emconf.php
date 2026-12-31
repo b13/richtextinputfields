@@ -8,7 +8,7 @@ $EM_CONF[$_EXTKEY] = [
     'author_email' => 'typo3@b13.com',
     'author_company' => 'b13 GmbH',
     'state' => 'stable',
-    'version' => '2.0.1',
+    'version' => '2.1.0',
     'constraints' => [
         'depends' => ['typo3' => '13.4.5-14.99.99'],
         'conflicts' => [],
