@@ -26,10 +26,35 @@ export class InputField extends Plugin {
 
   forcePasteAsPlainText() {
     const editor = this.editor;
-    editor.editing.view.document.on('clipboardInput', (event, data) => {
-      const text = data.dataTransfer.getData('text/plain');
+    // Runs after PasteFromOffice (priority "high"), which restores the HTML
+    // of content from Word or Google Docs in older CKEditor 5 versions.
+    this.listenTo(editor.plugins.get('ClipboardPipeline'), 'inputTransformation', (event, data) => {
+      const text = data.dataTransfer.getData('text/plain') || this.getPlainText(data.content);
       data.content = editor.data.htmlProcessor.toView(plainTextToHtml(text));
-    }, { priority: 'high' });
+    });
+  }
+
+  getPlainText(viewNode) {
+    if (viewNode.is('$text')) {
+      return viewNode.data;
+    }
+    if (viewNode.is('element', 'br')) {
+      return '\n';
+    }
+    // The clipboard content is not mapped to the model yet, so its elements are
+    // told apart by name.
+    const isBlock = (node) => node.is('element') && /^(p|div|h[1-6]|li|ul|ol|tr|table|blockquote|pre)$/.test(node.name);
+    let text = '';
+    let previous = null;
+    for (const child of viewNode.getChildren ? viewNode.getChildren() : []) {
+      const childText = this.getPlainText(child);
+      if (previous && (isBlock(previous) || isBlock(child)) && text && childText) {
+        text += '\n';
+      }
+      text += childText;
+      previous = child;
+    }
+    return text;
   }
 
   limitCharacters(maxCharCount) {
