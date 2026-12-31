@@ -26,28 +26,66 @@ export class InputField extends Plugin {
 
   forcePasteAsPlainText() {
     const editor = this.editor;
-    editor.editing.view.document.on('clipboardInput', (event, data) => {
-      const text = data.dataTransfer.getData('text/plain');
+    // Runs after PasteFromOffice (priority "high"), which restores the HTML
+    // of content from Word or Google Docs in older CKEditor 5 versions.
+    this.listenTo(editor.plugins.get('ClipboardPipeline'), 'inputTransformation', (event, data) => {
+      const text = data.dataTransfer.getData('text/plain') || this.getPlainText(data.content);
       data.content = editor.data.htmlProcessor.toView(plainTextToHtml(text));
-    }, { priority: 'high' });
+    });
+  }
+
+  getPlainText(viewNode) {
+    if (viewNode.is('$text')) {
+      return viewNode.data;
+    }
+    if (viewNode.is('element', 'br')) {
+      return '\n';
+    }
+    // The clipboard content is not mapped to the model yet, so its elements are
+    // told apart by name.
+    const isBlock = (node) => node.is('element') && /^(p|div|h[1-6]|li|ul|ol|tr|table|blockquote|pre)$/.test(node.name);
+    let text = '';
+    let previous = null;
+    for (const child of viewNode.getChildren ? viewNode.getChildren() : []) {
+      const childText = this.getPlainText(child);
+      if (previous && (isBlock(previous) || isBlock(child)) && text && childText) {
+        text += '\n';
+      }
+      text += childText;
+      previous = child;
+    }
+    return text;
+  }
+
+  /**
+   * Counts Unicode characters, so an emoji like 😀 is one character and is never cut in half.
+   */
+  countCharacters() {
+    const model = this.editor.model;
+    let count = 0;
+    for (const item of model.createRangeIn(model.document.getRoot()).getItems()) {
+      if (item.is('$textProxy')) {
+        count += Array.from(item.data).length;
+      }
+    }
+    return count;
   }
 
   limitCharacters(maxCharCount) {
     const model = this.editor.model;
-    const countCharacters = () => {
-      let count = 0;
-      for (const item of model.createRangeIn(model.document.getRoot()).getItems()) {
-        if (item.is('$textProxy')) {
-          count += item.data.length;
-        }
-      }
-      return count;
-    };
+    // Content that was already too long when it was loaded is left as it is, it just cannot grow.
+    let allowed = maxCharCount;
+    model.document.on('change:data', () => {
+      allowed = Math.max(maxCharCount, this.countCharacters());
+    });
 
     // Remove characters over the limit from the end of what was just inserted.
-    // Content that was already too long when the editor loaded is left as it is.
     model.document.registerPostFixer((writer) => {
-      let excess = countCharacters() - maxCharCount;
+      // Loading content is not undoable, undo and redo only restore a former state.
+      if (!writer.batch.isUndoable || writer.batch.isUndo) {
+        return false;
+      }
+      let excess = this.countCharacters() - allowed;
       if (excess <= 0) {
         return false;
       }
@@ -58,12 +96,12 @@ export class InputField extends Plugin {
         const textProxies = Array.from(range.getItems()).filter((item) => item.is('$textProxy'));
         for (let j = textProxies.length - 1; j >= 0 && excess > 0; j--) {
           const textProxy = textProxies[j];
-          const remove = Math.min(excess, textProxy.data.length);
+          const removed = Array.from(textProxy.data).slice(-excess);
           writer.remove(writer.createRange(
-            writer.createPositionAt(textProxy.parent, textProxy.endOffset - remove),
+            writer.createPositionAt(textProxy.parent, textProxy.endOffset - removed.join('').length),
             writer.createPositionAt(textProxy.parent, textProxy.endOffset)
           ));
-          excess -= remove;
+          excess -= removed.length;
           changed = true;
         }
       }
@@ -80,7 +118,7 @@ export class InputField extends Plugin {
     const render = () => {
       const element = wordCount.wordCountContainer.querySelector('.ck-word-count__characters');
       if (element) {
-        element.textContent = element.textContent.replace(/\d+(\s*\/\s*\d+)?\s*$/, wordCount.characters + ' / ' + maxCharCount);
+        element.textContent = element.textContent.replace(/\d+(\s*\/\s*\d+)?\s*$/, this.countCharacters() + ' / ' + maxCharCount);
       }
     };
     wordCount.on('update', () => setTimeout(render, 0));
