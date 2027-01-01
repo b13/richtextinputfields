@@ -65,7 +65,7 @@ jobs:
         env:
           VERSION: ${{ steps.release.outputs.version }}
           COMMENT: ${{ steps.release.outputs.comment }}
-        run: php ~/.composer/vendor/bin/tailor ter:publish --comment "${COMMENT}" "${VERSION}"
+        run: php ~/.composer/vendor/bin/tailor ter:publish --comment="${COMMENT}" "${VERSION}"
 
       - name: Update TER links
         run: |
